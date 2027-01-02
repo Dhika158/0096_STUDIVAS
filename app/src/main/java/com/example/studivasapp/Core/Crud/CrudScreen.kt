@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studivasapp.core.data.str
@@ -14,6 +15,7 @@ import com.example.studivasapp.core.ui.Input
 import com.example.studivasapp.core.ui.Picker
 import com.example.studivasapp.core.ui.Status
 import com.example.studivasapp.core.ui.localTime
+import com.example.studivasapp.core.ui.pickDate
 import com.example.studivasapp.core.viewmodel.UiState
 import com.google.gson.JsonObject
 
@@ -23,6 +25,7 @@ fun optionsOf(f: Field, s: UiState): List<Pair<String, String>> = f.ref?.let { r
 
 @Composable
 fun CrudScreen(m: Module, parentKey: String = "", parentId: String = "", open: (String) -> Unit) {
+    val context = LocalContext.current
     val vm = viewModel { CrudViewModel(m) }
     val s by vm.state.collectAsState()
     var query by remember { mutableStateOf("") }
@@ -42,7 +45,13 @@ fun CrudScreen(m: Module, parentKey: String = "", parentId: String = "", open: (
         if (parentKey == "grade_scale_id") Text("Mata kuliah yang memakai nilai ini")
         Input("Cari", query) { query = it; vm.load(it) }
         m.fields.filter { it.filter && it.key != parentKey }.forEach { f ->
-            Picker("Filter ${f.label}", listOf("" to "Semua") + optionsOf(f, s), filters[f.key] ?: "") { filters[f.key] = it }
+            if (f.kind == Kind.DATE) Row {
+                OutlinedButton({ pickDate(context) { filters[f.key] = it } }) {
+                    Text("Filter ${f.label}: ${filters[f.key].orEmpty().ifEmpty { "Semua" }}")
+                }
+                TextButton({ filters[f.key] = "" }) { Text("Reset") }
+            }
+            else Picker("Filter ${f.label}", listOf("" to "Semua") + optionsOf(f, s), filters[f.key] ?: "") { filters[f.key] = it }
         }
         if (parentKey != "grade_scale_id") Button({
             editing = JsonObject().apply { if (parentKey.isNotEmpty()) addProperty(parentKey, parentId) }
