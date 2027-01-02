@@ -1,105 +1,66 @@
-# STUDIVA
+## Progres Pengerjaan (Week 9 - Week 16)
 
-Personal Academic Management System untuk mahasiswa.
+*Pembagian minggu untuk tahap perancangan adalah perkiraan.*
 
-- **Android:** Kotlin, Jetpack Compose, Navigation Compose, MVVM, StateFlow, Retrofit
-- **Backend:** Node.js, Express, JWT
-- **Database:** PostgreSQL
+Dokumen acuan: [SRS STUDIVA v0.6](docs/SRS_STUDIVA_v0.6.pdf)
 
-## Struktur
+### Week 9: Ide dan Ruang Lingkup
+**Konsep:** Ruang lingkup adalah batas tentang apa yang dikerjakan dan tidak dikerjakan oleh aplikasi.
 
-```
-android/   aplikasi Android (core, navigation, feature)
-backend/   REST API (src) dan database (sql)
-```
+**Kegiatan:** Menentukan STUDIVA sebagai Personal Academic Management System, yaitu aplikasi Android untuk mengelola kegiatan akademik pribadi. Aplikasi dapat dipakai lintas kampus, tidak terhubung ke sistem akademik mana pun, dan datanya dimasukkan sendiri oleh pengguna.
 
-## Menjalankan
+**Bukti:** SRS bagian 1.1 dan 1.2.
 
-1. Buat database `studiva`.
-2. Jalankan `backend/sql/schema.sql`, lalu `backend/sql/migration_02.sql` (masing-masing satu kali).
-3. Salin `backend/.env.example` menjadi `backend/.env`, isi password database dan dua secret JWT.
-4. Di folder `backend`: `npm install`, lalu `npm start`.
-5. Nyalakan emulator, jalankan `adb reverse tcp:3000 tcp:3000`.
-6. Buka folder `android` di Android Studio, lalu Run.
+### Week 10: Kebutuhan Fungsional
+**Konsep:** Kebutuhan fungsional adalah daftar hal yang harus bisa dilakukan sistem.
 
-## REST API
+**Kegiatan:** Menyusun kebutuhan awal (SRS v0.4): akun, semester, mata kuliah, jadwal, tugas, dan catatan. Setiap data hanya dimiliki akun yang sedang login.
 
-Base URL: `http://localhost:3000/api`
+**Bukti:** SRS bagian 1.4 (referensi versi 0.4) dan bagian 3.
 
-Semua endpoint selain `/auth/*` memakai header `Authorization: Bearer <access_token>`.
+### Week 11: Revisi Kebutuhan
+**Konsep:** Revisi dilakukan agar kebutuhan sesuai tujuan dan realistis dikerjakan.
 
-### Autentikasi
+**Kegiatan:** Menambahkan To Do List, menetapkan Mahasiswa sebagai satu-satunya aktor, serta menghapus pengumuman dan notifikasi (SRS v0.5).
 
-| Method | Endpoint | Body |
-|---|---|---|
-| POST | /auth/register | full_name, email, password, confirm_password |
-| POST | /auth/login | email, password |
-| POST | /auth/refresh | refresh_token |
-| POST | /auth/logout | refresh_token |
+**Bukti:** Tabel Riwayat Revisi pada SRS.
 
-### Data (CRUD dan pencarian)
+### Week 12: Alur Sistem dan Data
+**Konsep:** Flowchart menggambarkan urutan proses. ERD menggambarkan entitas data dan hubungan antarentitas.
 
-Berlaku untuk setiap resource di bawah:
+**Kegiatan:** Mengganti activity diagram menjadi flowchart dan memperbarui ERD. Relasi utamanya: pengguna memiliki semester, semester memiliki mata kuliah, dan mata kuliah memiliki jadwal, tugas, serta catatan.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | /{resource}?q=kata | daftar dan pencarian |
-| GET | /{resource}/:id | detail |
-| POST | /{resource} | tambah |
-| PUT | /{resource}/:id | ubah |
-| DELETE | /{resource}/:id | hapus |
+**Bukti:** SRS Lampiran D (Flowchart) dan Lampiran E (ERD).
 
-| Resource | Field | Filter |
-|---|---|---|
-| semesters | name, academic_year, start_date, end_date, is_active | is_active |
-| grade-scales | grade_label, grade_point, score_min, score_max, is_active | is_active |
-| courses | semester_id, course_code, course_name, credits, lecturer, final_grade_label, final_score | semester_id |
-| schedules | course_id, day (1 = Senin), start_time, end_time, room | day, course_id |
-| tasks | course_id, title, description, priority, deadline, status | status, priority, course_id |
-| todos | course_id (opsional), title, description, due_date, priority, status | status, priority, due_date, course_id |
-| notes | course_id, title, content, tags | course_id |
+### Week 13: Finalisasi Fitur
+**Konsep:** Use case menggambarkan interaksi aktor dengan sistem.
 
-`priority`: RENDAH, SEDANG, TINGGI. `status`: BELUM_SELESAI, SELESAI.
+**Kegiatan:** Menetapkan skala nilai yang diatur pengguna, input nilai manual, perhitungan IPS dan IPK, serta statistik produktivitas (SRS v0.6).
 
-### Ringkasan dan laporan
+**Bukti:** SRS Lampiran A (Use Case) dan bagian 3.5 serta 3.10.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | /dashboard | ringkasan semester aktif |
-| GET | /progress | IPS tiap semester dan IPK |
-| GET | /statistics?from=YYYY-MM-DD&to=YYYY-MM-DD | produktivitas |
-| GET | /profile | data akun |
-| GET | /reports/:type | schedules, tasks, todos, progress, productivity |
+### Week 14: Kelengkapan Dokumen
+**Konsep:** Kebutuhan nonfungsional mengatur kualitas sistem. Aturan bisnis mengatur ketentuan yang harus dipatuhi. CRUDS berarti Create, Read, Update, Delete, Search.
 
-### Contoh
+**Kegiatan:** Melengkapi kebutuhan antarmuka, nonfungsional, aturan bisnis, rumus perhitungan, dan matriks CRUDS.
 
-```
-POST /api/auth/login
-{ "email": "mahasiswa@contoh.com", "password": "rahasia123" }
+**Bukti:** SRS bagian 4, 5, dan 6.
 
-200 OK
-{ "access_token": "...", "refresh_token": "..." }
-```
+### Week 15: Implementasi
+**Konsep:** REST API menjadi penghubung aplikasi Android dengan database. MVVM memisahkan tampilan, logika, dan data. JWT adalah token penanda pengguna yang sudah login.
 
-### Kode status
+**Kegiatan:** Membangun REST API (Node.js, Express), database PostgreSQL, dan aplikasi Android (Kotlin, Jetpack Compose) dengan login, dashboard, dan CRUD 7 modul. Koneksi emulator ke server lokal diselesaikan dengan `adb reverse`.
 
-200 berhasil, 201 dibuat, 400 input tidak valid, 401 belum login, 404 tidak ditemukan, 409 bentrok atau duplikat, 429 terlalu banyak percobaan, 500 kesalahan server.
+**Bukti:** [REST API](backend/src), [schema database](backend/sql/schema.sql), [aplikasi Android](android).
 
-## Relasi database
+### Week 16: Penyempurnaan
+**Konsep:** Authentication memastikan siapa penggunanya. Authorization memastikan pengguna hanya mengakses datanya sendiri.
 
-- users → semesters, grade_scales, todo_items, refresh_tokens
-- semesters → courses, semester_summaries
-- grade_scales → courses
-- courses → schedules, tasks, notes, todo_items (opsional)
+**Kegiatan:** Menambahkan validasi form, pembatasan percobaan login, tabel rekap semester, struktur kode per fitur, navigasi empat tab, dan dokumentasi. File `.env` dan `node_modules` yang sempat terunggah dikeluarkan, lalu password database diganti.
 
-## Keamanan
+**Bukti:** [keamanan](backend/src/security.js), [migrasi rekap semester](backend/sql/migration_02.sql), [navigasi](android/app/src/main/java/com/example/studivasapp/Navigation/AppNav.kt), [riwayat commit](https://github.com/Dhika158/0096_API_STUDIVAS/commits/main).
 
-- Password di-hash dengan bcrypt.
-- Access token 15 menit, refresh token 30 hari dan dicabut saat logout.
-- Setiap pengguna hanya dapat mengakses datanya sendiri.
-- Percobaan login dan registrasi dibatasi.
-- Token di Android disimpan terenkripsi.
-
-## Keterbatasan
-
-Backend berjalan lokal (HTTP) dan belum di-deploy dengan HTTPS.
+### Belum Selesai
+- Splash screen
+- Filter tanggal target To Do
+- Deploy dengan HTTPS
