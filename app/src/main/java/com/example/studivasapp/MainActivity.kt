@@ -3,16 +3,34 @@ package com.example.studivasapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.example.studivasapp.core.data.Repo
+import com.example.studivasapp.feature.splash.SplashScreen
 import com.example.studivasapp.navigation.AppNav
+import com.example.studivasapp.ui.theme.STUDIVASAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Repo.init(applicationContext)
-        setContent { MaterialTheme { Surface { AppNav() } } }
+        setContent {
+            STUDIVASAppTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    var splash by rememberSaveable { mutableStateOf(true) }
+                    if (splash) SplashScreen { splash = false }
+                    else AppNav()
+                }
+            }
+        }
     }
 }
